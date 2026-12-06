@@ -326,8 +326,24 @@ async function checkModels() {
 }
 
 /* ======================= companion voice (browser speech) ======================= */
+/* phones only allow speech that starts from a tap, so "unlock" it on the first touch */
+let speechUnlocked = false;
+function unlockSpeech() {
+  if (speechUnlocked || !("speechSynthesis" in window)) return;
+  speechUnlocked = true;
+  const u = new SpeechSynthesisUtterance(" ");
+  u.volume = 0;
+  speechSynthesis.speak(u);
+  speechSynthesis.resume();
+}
+["pointerdown", "touchend", "keydown"].forEach((ev) => document.addEventListener(ev, unlockSpeech, { capture: true }));
+let VOICES = [];
+const loadVoices = () => { VOICES = speechSynthesis.getVoices(); };
+if ("speechSynthesis" in window) { loadVoices(); speechSynthesis.addEventListener?.("voiceschanged", loadVoices); }
+
 function pickVoice(gender) {
-  const voices = speechSynthesis.getVoices().filter((v) => v.lang.startsWith("en"));
+  if (!VOICES.length) loadVoices();
+  const voices = VOICES.filter((v) => /^en[-_]/i.test(v.lang) || v.lang === "en");
   const hint = gender === "male" ? /david|guy|mark|daniel|male|ryan|christopher|eric/i : /zira|aria|jenny|samantha|female|ava|emma|michelle/i;
   return voices.find((v) => hint.test(v.name)) || voices[0];
 }
@@ -340,8 +356,11 @@ function setStatus(speaking, label) {
 function speakSentence(text, gender, onProgress) {
   return new Promise((resolve) => {
     if (S.muted || !text.trim()) { onProgress(text.length); return resolve(); }
+    if (!("speechSynthesis" in window)) { onProgress(text.length); return resolve(); }
     const u = new SpeechSynthesisUtterance(text);
-    u.voice = pickVoice(gender);
+    const v = pickVoice(gender);
+    if (v) u.voice = v;
+    u.lang = v ? v.lang : "en-US";
     let pos = 0, timer = null;
     const reveal = (n) => { pos = Math.max(pos, Math.min(n, text.length)); onProgress(pos); };
     u.onstart = () => { timer = setInterval(() => reveal(pos + 1), 70); };
@@ -350,8 +369,12 @@ function speakSentence(text, gender, onProgress) {
       const end = text.slice(e.charIndex).search(/\s|$/);
       reveal(e.charIndex + (e.charLength || end));
     };
-    const done = () => { clearInterval(timer); reveal(text.length); resolve(); };
+    let finished = false;
+    const done = () => { if (finished) return; finished = true; clearInterval(timer); clearTimeout(guard); reveal(text.length); resolve(); };
     u.onend = u.onerror = done;
+    // some phones never fire "end": don't let the chat wait forever
+    const guard = setTimeout(done, 4000 + text.length * 120);
+    speechSynthesis.resume();
     speechSynthesis.speak(u);
   });
 }
