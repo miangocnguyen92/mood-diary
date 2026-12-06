@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <clipPath id="md-bubble"><path d="M32 11c11.6 0 21 8.3 21 18.6S43.6 48.2 32 48.2c-2.5 0-4.9-.4-7.1-1.1L14.6 52l2.9-9.1C13.4 39.6 11 34.9 11 29.6 11 19.3 20.4 11 32 11z"/></clipPath>
+    <filter id="md-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5.5"/></filter>
+    <radialGradient id="md-light" cx="38%" cy="30%" r="60%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="#1C2430"/>
+  <g clip-path="url(#md-bubble)">
+    <rect x="8" y="8" width="48" height="48" fill="#6a4ce2"/>
+    <g filter="url(#md-soft)">
+      <circle cx="21" cy="20" r="13" fill="#f2a600"/>
+      <circle cx="45" cy="22" r="12" fill="#ee7fac"/>
+      <circle cx="42" cy="43" r="13" fill="#257de0"/>
+      <circle cx="18" cy="44" r="10" fill="#6a4ce2"/>
+    </g>
+    <rect x="8" y="8" width="48" height="48" fill="url(#md-light)"/>
+  </g>
+</svg>
