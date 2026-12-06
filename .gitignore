@@ -1,0 +1,9 @@
+# secrets: never commit your API key
+.env
+# your private diary
+data/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store

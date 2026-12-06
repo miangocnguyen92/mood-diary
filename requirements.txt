@@ -1,0 +1,12 @@
+# torch and torchaudio are installed separately (CPU build) in the Dockerfile.
+# Locally: pip install torch torchaudio, then pip install -r requirements.txt
+fastapi
+uvicorn[standard]
+python-multipart
+numpy
+groq
+ollama
+transformers
+funasr
+faster-whisper
+av
